@@ -32,7 +32,9 @@ class Main(star.Star):
         self.conversation_c = ConversationCommands(self.context)
         self.llm_c = LLMCommands(self.context)
         self.persona_c = PersonaCommands(self.context)
-        self.plugin_c = PluginCommands(self.context)
+        # Handler descriptions in /plugin help are localized by comparing the
+        # target plugin's module path with this module.
+        self.plugin_c = PluginCommands(self.context, module_path=type(self).__module__)
         self.provider_c = ProviderCommands(self.context)
 
     async def terminate(self) -> None:
@@ -134,6 +136,6 @@ class Main(star.Star):
 
     @filter.permission_type(filter.PermissionType.ADMIN)
     @filter.command("persona")
-    async def persona(self, message: AstrMessageEvent, args: GreedyStr) -> None:
+    async def persona(self, message: AstrMessageEvent, args: GreedyStr = "") -> None:
         """查看或者切换 Persona"""
         await self.persona_c.persona(message, args)
